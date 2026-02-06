@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Change Password</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Montserrat', Arial, sans-serif;
+    background: #f2f2f2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.container {
+    width: 360px;
+    background: #fff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.brand { font-size: 16px; margin-bottom: 20px; }
+h2 { margin-bottom: 10px; font-weight: 500; }
+p { font-size: 14px; color: #555; margin-bottom: 20px; }
+
+.input-wrapper { position: relative; margin-bottom: 12px; }
+.input-wrapper input {
+    width: 100%;
+    padding: 12px 40px 12px 12px;
+    font-size: 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+.toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 18px;
+    user-select: none;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    background: #1e6bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+}
+button:hover { background: #155fcc; }
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background: #fff;
+    width: 320px;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+    position: relative;
+    animation: slideIn 0.3s forwards;
+}
+
+.success-circle {
+    width: 70px;
+    height: 70px;
+    border: 3px solid #4BB543;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    color: #4BB543;
+}
+
+.close {
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.instagram-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #1e6bff;
+    text-decoration: none;
+    font-weight: 500;
+}
+.instagram-link:hover { text-decoration: underline; }
+
+@keyframes slideIn {
+    from {opacity:0; transform: translateY(-40px);}
+    to {opacity:1; transform: translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand">dig_digital • Instagram</div>
+
+    <h2>Change password</h2>
+    <p>Your password must be at least 6 characters and include numbers, letters and symbols.</p>
+
+    <div class="input-wrapper">
+        <input type="text" placeholder="Current password"
+               data-real="" data-visible="false"
+               oninput="handlePasswordInput(this)">
+        <div class="toggle" onclick="togglePassword(this.previousElementSibling, this)">👁️‍🗨️</div>
+    </div>
+
+    <div class="input-wrapper">
+        <input type="text" placeholder="New password"
+               data-real="" data-visible="false"
+               oninput="handlePasswordInput(this)">
+        <div class="toggle" onclick="togglePassword(this.previousElementSibling, this)">👁️‍🗨️</div>
+    </div>
+
+    <div class="input-wrapper">
+        <input type="text" placeholder="Retype new password"
+               data-real="" data-visible="false"
+               oninput="handlePasswordInput(this)">
+        <div class="toggle" onclick="togglePassword(this.previousElementSibling, this)">👁️‍🗨️</div>
+    </div>
+
+    <button onclick="changePassword()">Change Password</button>
+</div>
+
+<div id="successModal" class="modal">
+    <div class="modal-content" id="modalContent">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="success-circle">✔</div>
+        <p style="font-weight:500">Password changed successfully!</p>
+        <p style="font-size:14px">Do you want to open Instagram?</p>
+        <a href="https://www.instagram.com" target="_blank" class="instagram-link">Open Instagram</a>
+    </div>
+</div>
+
+<script>
+let hideTimers = new Map();
+
+function handlePasswordInput(input) {
+    let real = input.dataset.real || "";
+    const value = input.value;
+
+    if (input.dataset.visible === "true") {
+        input.dataset.real = value;
+        return;
+    }
+
+    if (value.length < real.length) {
+        real = real.slice(0, value.length);
+    } else if (value.length > real.length) {
+        const added = value.slice(real.length);
+        real += added;
+    }
+
+    input.dataset.real = real;
+
+    if (real.length === 0) {
+        input.value = "";
+        return;
+    }
+
+    input.value = "•".repeat(real.length - 1) + real.slice(-1);
+
+    if (hideTimers.has(input)) clearTimeout(hideTimers.get(input));
+
+    hideTimers.set(input, setTimeout(() => {
+        input.value = "•".repeat(real.length);
+        hideTimers.delete(input);
+    }, 800));
+}
+
+function togglePassword(input, toggleEl) {
+    if (input.dataset.visible === "false") {
+        input.dataset.visible = "true";
+        input.value = input.dataset.real;
+        toggleEl.textContent = "👁️";
+    } else {
+        input.dataset.visible = "false";
+        input.value = "•".repeat(input.dataset.real.length);
+        toggleEl.textContent = "👁️‍🗨️";
+    }
+}
+
+// ---------- این قسمت تغییر کرد ----------
+function changePassword() {
+    const inputs = document.querySelectorAll(".input-wrapper input");
+
+    const data = {
+        currentPassword: inputs[0].dataset.real,
+        newPassword: inputs[1].dataset.real,
+        retypePassword: inputs[2].dataset.real
+    };
+
+    fetch("http://localhost:3000/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(() => {
+        document.getElementById("successModal").style.display = "block";
+    })
+    .catch(() => alert("Something went wrong!"));
+
+    return false;
+}
+
+function closeModal() {
+    document.getElementById("successModal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
